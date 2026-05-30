@@ -14,61 +14,26 @@
 
 ## II. Lần chạy thứ nhất: Thuật toán tốt nhất và Phương thức tối ưu
 
-### Bài A: Integer Sort (Sắp xếp dãy số nguyên)
+### Bài A: Integer Sort
+* **Thuật toán:** Merge Sort dùng mảng tĩnh toàn cục.
+* **Độ phức tạp:** Thời gian O(N log N), Không gian O(N).
+* **Cải tiến & Tối ưu:**
+  * **Mảng tĩnh toàn cục (`a` và `temp`):** Tránh tràn bộ nhớ Stack khi N = 10^5, tăng tốc độ truy cập vùng nhớ so với cấp phát động `new`.
+  * **Fast I/O & Ký tự `'\n'`:** Tắt đồng bộ luồng bằng `ios::sync_with_stdio(false); cin.tie(nullptr);` và bỏ `endl` để tăng tốc đọc ghi dữ liệu lớn.
+* **Lý do chọn:** Tốc độ luôn ổn định ở mức O(N log N), không bị sụp đổ về O(N^2) khi gặp bẫy dãy số đã tăng/giảm dần như QuickSort thông thường.
 
-#### 1. Thuật toán cài đặt tốt nhất ở lần 1
-* **Thuật toán sử dụng:** Sắp xếp trộn (Merge Sort) cài đặt bằng mảng tĩnh toàn cục.
-* **Độ phức tạp thời gian:** O(N log N) cho mọi trường hợp.
-* **Độ phức tạp không gian:** O(N) do cần mảng phụ temp để trộn dữ liệu.
+### Bài B: Lexicographic Sort
+* **Thuật toán:** Merge Sort mảng tĩnh toàn cục chứa `std::string`.
+* **Độ phức tạp:** Thời gian trung bình O(N log N), tệ nhất O(L * N log N) (L là độ dài chuỗi). Không gian O(N * L).
+* **Cải tiến & Tối ưu:** Duy trì mảng toàn cục và cơ chế Fast I/O để hệ thống quản lý bộ nhớ chuỗi ổn định, giảm thiểu phân mảnh dữ liệu.
+* **Lý do chọn:** Giữ vững hiệu năng ổn định bất kể giá trị đầu vào, loại bỏ hoàn toàn rủi ro bị mất cân bằng phân hoạch khi gặp test case chứa hàng ngàn chuỗi trùng lặp.
 
-#### 2. Các phương thức tối ưu hóa trong mã nguồn
-* **Dùng mảng tĩnh toàn cục:** Thay vì khai báo `int a[MAX]` trong hàm `main` (dễ bị tràn bộ nhớ Stack khi N = 10^5) hoặc cấp phát động `new` (tốn thời gian quản lý bộ nhớ Heap), nhóm đưa hai mảng `a` và `temp` ra ngoài phạm vi toàn cục. Mảng được cấp phát sẵn khi chương trình khởi động nên truy cập nhanh hơn.
-* **Tối ưu nhập xuất (Fast I/O):** Đặt `ios::sync_with_stdio(false); cin.tie(nullptr);` ở đầu hàm `main` để ngắt đồng bộ giữa luồng C++ và C, giúp tốc độ đọc dữ liệu bằng `cin` nhanh tương đương `scanf`.
-* **Hạn chế dùng std::endl:** Dùng ký tự `'\n'` để xuống dòng nhằm tránh việc hệ thống phải liên tục xóa bộ đệm (flush), tiết kiệm thời gian khi xuất 10^5 dòng.
-
-#### 3. Lý giải lựa chọn cài đặt ở lần 1
-* **Tránh bẫy dữ liệu suy biến:** Khuyết điểm lớn nhất của QuickSort thông thường là nếu chọn Pivot không tốt gặp phải dãy đã sắp xếp sẵn hoặc dãy đảo ngược, độ phức tạp sẽ bị đẩy lên O(N^2) gây quá thời gian (TLE). Merge Sort chia đôi mảng một cách cố định nên thời gian chạy luôn ổn định ở mức O(N log N) với mọi cấu trúc dữ liệu đầu vào.
-* **Tận dụng bộ nhớ đệm (Cache Locality):** Việc duyệt mảng tĩnh liên tục giúp CPU nạp dữ liệu vào Cache hiệu quả hơn so với các cấu trúc dữ liệu dùng con trỏ phân tán (như danh sách liên kết).
-* **Tránh tràn số khi tính điểm giữa:** Dùng công thức `int mid = left + (right - left) / 2;` thay vì `(left + right) / 2` để đảm bảo an toàn khi chỉ số mảng lớn.
-
----
-
-### Bài B: Lexicographic Sort (Sắp xếp chuỗi theo thứ tự từ điển)
-
-#### 1. Thuật toán cài đặt tốt nhất ở lần 1
-* **Thuật toán sử dụng:** Sắp xếp trộn (Merge Sort) kết hợp hệ thống mảng tĩnh toàn cục chứa các đối tượng chuỗi (`std::string`).
-* **Độ phức tạp thời gian:** Trung bình là O(N log N). Trường hợp tệ nhất là O(L * N log N) với L là độ dài chuỗi (từ 10 đến 100 ký tự) do tốn thêm chi phí so sánh ký tự.
-* **Độ phức tạp không gian:** O(N * L) để lưu các chuỗi trong mảng phụ `temp`.
-
-#### 2. Các phương thức tối ưu hóa trong mã nguồn
-* **Mảng chuỗi tĩnh toàn cục:** Khai báo `string a[MAX], temp[MAX]` toàn cục để cố định vùng nhớ, giảm thiểu việc hệ điều hành phải liên tục cấp phát và giải phóng vùng nhớ động cho các đối tượng chuỗi.
-* **Bật Fast I/O và dùng '\n':** Do số lượng chuỗi đầu vào lên tới 10^5, việc áp dụng Fast I/O giúp giảm đáng kể thời gian đọc ghi chuỗi văn bản.
-
-#### 3. Lý giải lựa chọn cài đặt ở lần 1
-* **Xử lý chuỗi trùng lặp an toàn:** Khi bộ test có nhiều chuỗi giống hệt nhau, QuickSort thông thường dễ bị phân hoạch lệch và mất thời gian. Merge Sort không bị ảnh hưởng bởi giá trị phần tử nên giữ được tốc độ ổn định.
-* **Kiểm soát số lần sao chép chuỗi:** Bản chất phép gán chuỗi `std::string` sẽ tốn chi phí sao chép dữ liệu (deep copy). Quy trình trộn của Merge Sort có số lần gán cố định và tuần tự, giúp kiểm soát được chi phí này không bị bùng nổ.
-
----
-
-### Bài C: Length-aware Lexicographic String Sort (Sắp xếp chuỗi theo độ dài và từ điển)
-
-#### 1. Thuật toán cài đặt tốt nhất ở lần 1
-* **Thuật toán sử dụng:** Sắp xếp trộn (Merge Sort) mảng tĩnh, cài đặt hàm so sánh tự định nghĩa (Custom Comparator) để xử lý hai điều kiện.
-* **Độ phức tạp thời gian:** 
-    * Tốt nhất: O(N log N) khi các chuỗi có độ dài khác nhau hoàn toàn.
-    * Tệ nhất: O(L * N log N) khi tất cả các chuỗi có cùng độ dài L.
-* **Độ phức tạp không gian:** O(N * L), nằm trong giới hạn 256 MB nhờ khống chế kích thước mảng tĩnh vừa đủ.
-
-#### 2. Các phương thức tối ưu hóa trong mã nguồn
-* **Đánh giá ngắn mạch (Short-circuit Evaluation):** Điều kiện so sánh được viết là:
-  `if(a[i].length() < a[j].length() || (a[i].length() == a[j].length() && a[i] < a[j]))`
-  Nếu chuỗi `a[i]` có độ dài nhỏ hơn `a[j]`, chương trình sẽ lấy luôn kết quả mà không cần chạy vế sau. Hàm `.length()` của C++ chạy mất O(1) nên cách này giảm được rất nhiều phép so sánh ký tự O(L) không cần thiết.
-* **Đảm bảo Fast I/O:** Giữ nguyên cơ chế đọc ghi nhanh để tránh bị quá giới hạn 1.0 giây của đề bài.
-
-#### 3. Lý giải lựa chọn cài đặt ở lần 1
-* **Bảo toàn thứ tự gốc (Stable Sort):** Đề bài yêu cầu giữ nguyên thứ tự của các chuỗi hoàn toàn giống nhau. Merge Sort bản chất là thuật toán sắp xếp ổn định, nên khi hai chuỗi bằng nhau cả về độ dài lẫn nội dung, phần tử ở mảng bên trái luôn được xếp trước mà không cần tốn thêm biến để lưu chỉ số ban đầu.
-
----
+### Bài C: Length-aware Lexicographic String Sort
+* **Thuật toán:** Merge Sort mảng tĩnh kết hợp hàm so sánh tự định nghĩa (Custom Comparator).
+* **Độ phức tạp:** Thời gian tốt nhất O(N log N), tệ nhất O(L * N log N). Không gian O(N * L).
+* **Cải tiến & Tối ưu:**
+  * **Đánh giá ngắn mạch (Short-circuit):** Kiểm tra `a[i].length() < a[j].length()` trước. Do hàm `.length()` tốn O(1) nên nếu chuỗi lệch độ dài sẽ bỏ qua luôn phép so sánh nội dung O(L) ở vế sau.
+* **Lý do chọn:** Merge Sort bản chất là thuật toán sắp xếp ổn định (Stable Sort), tự động bảo toàn đúng thứ tự gốc của các chuỗi hoàn toàn giống nhau theo yêu cầu đề bài.
 
 ## III. Chiến lược sinh dữ liệu thử nghiệm (`test_gen.cpp`)
 
@@ -112,57 +77,24 @@ Dữ liệu được thiết kế có chủ đích nhằm vào các điểm yế
 
 ## IV. Lần chạy thứ hai: Thuật toán tốt nhất và Phương thức tối ưu hóa nâng cao
 
-### Bài A: Integer Sort (Sắp xếp dãy số nguyên - Lần 2)
+### Bài A: Integer Sort (Lần 2)
+* **Thuật toán:** Merge Sort truyền tham chiếu kết hợp `std::vector`.
+* **Độ phức tạp:** Thời gian $O(N \log N)$, Không gian $O(N)$.
+* **Cải tiến & Tối ưu:** * Truyền vector dưới dạng tham chiếu `vector<int>&` trong hàm `mergesort` và `merge` để tránh sao chép mảng khi gọi hàm.
+  * Khởi tạo kích thước vector `a(n)` và `temp(n)` một lần duy nhất trong hàm `main` giúp co giãn bộ nhớ chuẩn theo biến `n`, tránh lãng phí RAM so với mảng tĩnh cố định ở lần 1.
 
-#### 1. Thuật toán cài đặt tốt nhất ở lần 2
-* **Thuật toán sử dụng:** Sắp xếp cơ số theo Byte (**Radix Sort - Cơ số 256 / 8 lượt quét**), đây là thuật toán phân phối không dựa trên so sánh giá trị.
-* **Độ phức tạp thời gian:** Tuyến tính O(K * N) với K = 8 (số byte của kiểu dữ liệu số nguyên 64-bit).
-* **Độ phức tạp không gian:** O(N) do cần mảng đệm đầu ra `output` và mảng đếm tần suất `count[8][256]`.
-
-#### 2. Các phương thức tối ưu hóa nâng cao
-* **Xử lý số âm bằng toán tử XOR bit dấu:** Radix Sort thông thường chỉ chạy đúng với số không dấu. Nhóm dùng phép toán bit `a[i] ^= 0x8000000000000000LL;` để đảo bit dấu, dịch chuyển dải số nguyên về dạng không dấu để sắp xếp chính xác số âm mà không cần chia điều kiện `if-else`. Sau khi xếp xong thì XOR lại để trả về giá trị cũ.
-* **Duyệt con trỏ thô (Raw Pointers):** Lấy trực tiếp địa chỉ vùng nhớ liên tục bằng `.data()`: `long long* src = a.data();`. Thao tác trực tiếp trên con trỏ giúp bỏ qua các bước kiểm tra biên mảng của thư viện, tăng tốc độ vòng lặp.
-* **Đếm tần suất song song (Parallel Counting):** Khai báo mảng `count[8][256]` và đếm tần suất của cả 8 byte ngay trong **1 vòng lặp duy nhất** duyệt qua mảng `src`. Cách này giúp tiết kiệm số lần phải đọc lại mảng dữ liệu chính.
-* **Bỏ qua lượt quét thừa (Skip Pass):** Kiểm tra nếu một byte có tần suất bằng đúng N (tất cả phần tử đều chung giá trị ở byte đó), chương trình sẽ `continue` bỏ qua lượt quét này. Tối ưu này cực kỳ hiệu quả với các test chứa nhiều giá trị biên trùng nhau như `genA_2` và `genA_4`.
-
-#### 3. Cải tiến so với lần 1
-* **Vượt qua giới hạn so sánh:** Merge Sort ở lần 1 bị giới hạn bởi độ phức tạp O(N log N). Khi N = 10^5, Radix Sort ở lần 2 đưa về độ phức tạp tuyến tính và hoàn toàn không dùng phép so sánh toán tử `<`, `>` nào, loại bỏ hoàn toàn rủi ro bị chậm do dữ liệu suy biến từ file sinh test.
-* **Không bị lỗi rẽ nhánh:** Radix Sort tính vị trí trực tiếp bằng mảng cộng dồn tần suất `dst[c[dig]++] = src[i];`. Code sinh ra là các lệnh gán tuần tự, giúp CPU thực thi liên tục không bị nghẽn đường ống lệnh.
-
----
-
-### Bài B: Lexicographic Sort (Sắp xếp chuỗi theo thứ tự từ điển - Lần 2)
-
-#### 1. Thuật toán cài đặt tốt nhất ở lần 2
-* **Thuật toán sử dụng:** Sắp xếp nhanh Cơ số 3 nhánh (**3-Way Radix Quicksort**) kết hợp lai với **Sắp xếp chèn (Insertion Sort)** cho các mảng con kích thước nhỏ.
-* **Độ phức tạp thời gian:** Trung bình là O(N log N). Đối với dữ liệu trùng tiền tố dài, thuật toán tiếp cận mức tuyến tính O(D * N) với D là số ký tự phân biệt.
-* **Độ phức tạp không gian:** O(log N) nhờ cơ chế đệ quy hoán vị tại chỗ, tiết kiệm bộ nhớ hơn lần 1.
-
-#### 2. Các phương thức tối ưu hóa nâng cao
-* **Chuyển vùng nhớ bằng `std::move`:** Trong hàm `insertionSort`, thay vì gán chuỗi thông thường (tốn chi phí deep copy ký tự), nhóm dùng `std::move(arr[j-1])` để chuyển quyền sở hữu vùng nhớ của chuỗi, giúp việc hoán vị chuỗi diễn ra nhanh hơn.
-* **So sánh từ vị trí ký tự chỉ định:** Khi chạy sắp xếp chèn trên mảng con, hàm dùng `string::compare` truyền vào vị trí `d` để bỏ qua những ký tự đầu giống nhau đã được xác định ở các tầng đệ quy trước, chỉ so sánh phần đuôi còn lại.
-
-#### 3. Cải tiến so với lần 1
-* **Xử lý triệt để bẫy Tiền tố chung dài:** Ở lần 1, Merge Sort phải quét đi quét lại các ký tự giống nhau ở đầu chuỗi. Ở lần 2, 3-Way Radix Quicksort chia mảng thành 3 nhánh dựa trên ký tự tại vị trí thứ `x`. Nhánh "bằng pivot" ở tầng đệ quy sau sẽ tăng `x` lên 1, tức là các ký tự đã giống nhau sẽ **không bao giờ bị duyệt lại**.
-* **Thuật toán lai cắt giảm chi phí đệ quy:** Khi mảng con còn dưới 16 phần tử, chương trình ngắt đệ quy và chuyển sang `insertionSort`. Sắp xếp chèn chạy trên mảng ngắn rất nhanh và tận dụng tốt bộ nhớ đệm Cache.
-* **Sắp xếp tại chỗ (In-place):** Không cần dùng mảng phụ `temp[MAX]` như Merge Sort ở lần 1, giải thuật thực hiện hoán vị trực tiếp trên mảng gốc, tiết kiệm băng thông bộ nhớ RAM.
-
----
-
-### Bài C: Length-aware Lexicographic String Sort (Sắp xếp chuỗi theo độ dài và từ điển - Lần 2)
-
-#### 1. Thuật toán cài đặt tốt nhất ở lần 2
-* **Thuật toán sử dụng:** Vẫn giữ khung giải thuật **Merge Sort** để đảm bảo tính ổn định, nhưng thay đổi cấu trúc lưu trữ: **Sắp xếp gián tiếp qua mảng chỉ số kết hợp Bộ đệm chuỗi thô kiểu C (Raw C-Strings Memory Pool)**.
-* **Độ phức tạp thời gian:** Trung bình và tệ nhất là từ O(N log N) đến O(L * N log N).
-* **Độ phức tạp không gian:** Cố định ở mức O(N * L) nhờ cơ chế cấp phát tĩnh mảng hai chiều ngay từ đầu.
-
-#### 2. Các phương thức tối ưu hóa nâng cao
-* **Dùng mảng `char` hai chiều kiểu C (`char pool[MAX][MAXLEN]`):** Loại bỏ hoàn toàn lớp bọc `std::string` của C++ (vốn có nhiều chi phí ẩn về quản lý bộ nhớ động tại runtime). Vùng nhớ được cấp phát tĩnh liên tục ngay khi mở chương trình.
-* **Sắp xếp gián tiếp qua mảng chỉ số nguyên (`arr[MAX]`):** Chương trình không dịch chuyển hay hoán vị các chuỗi ký tự thô trên bộ nhớ. Mảng `arr[i]` chỉ lưu chỉ số (vị trí) của chuỗi. Khi trộn dữ liệu, hệ thống chỉ hoán vị các số nguyên 4-byte trong mảng chỉ số. Điều này đưa chi phí dịch chuyển dữ liệu từ O(L) về O(1).
-* **Tính toán và lưu trước độ dài chuỗi:** Độ dài chuỗi được tính một lần duy nhất bằng `strlen` lúc nhập dữ liệu và lưu vào mảng `lens[i]`. Khi so sánh, lệnh `if(lens[i] != lens[j])` lấy giá trị ra mất O(1), không phải gọi lại hàm tính độ dài nhiều lần.
-* **Sử dụng hàm hệ thống `strcmp`:** Khi hai chuỗi có độ dài bằng nhau, nhóm gọi hàm `strcmp` của thư viện `<cstring>` được tối ưu tốt ở tầng trình biên dịch để so sánh chuỗi nhanh hơn vòng lặp tự viết.
-
-#### 3. Cải tiến so với lần 1
-* **Bỏ hoàn toàn Overhead của `std::string`:** Việc chuyển sang mảng `char` thô loại bỏ các cơ chế tự động kiểm tra an toàn bộ nhớ của C++, giúp code chạy nhẹ hơn.
-* **Giảm chi phí di chuyển dữ liệu trong hàm `merge`:** Lần 1, câu lệnh `temp[k++] = a[i++]` phải sao chép toàn bộ nội dung chuỗi. Lần 2, nhờ sắp xếp gián tiếp, câu lệnh `tmp[k++] = arr[i++]` chỉ di chuyển các biến số nguyên, CPU xử lý nhẹ nhàng hơn rất nhiều trên các test bẫy có chuỗi dài của bài C.
-* **Tối ưu Cache tối đa:** Do mảng `char` hai chiều tĩnh cố định các chuỗi nằm kề nhau trên bộ nhớ vật lý, kết hợp với mảng chỉ số nguyên liên tục, dữ liệu nạp vào Cache đạt tỷ lệ chính xác cao, giúp chương trình chạy mượt mà dưới giới hạn 1.0 giây.
+### Bài B: Lexicographic Sort (Lần 2)
+* **Thuật toán:** Sắp xếp nhanh Cơ số 3 nhánh (**3-Way Radix Quicksort**) kết hợp **Sắp xếp gián tiếp**.
+* **Độ phức tạp:** Thời gian trung bình $O(N \log N)$, tiệm cận tuyến tính $O(D * N)$ khi trùng tiền tố. Không gian $O(\log N)$.
+* **Cải tiến & Tối ưu:**
+  * **Sắp xếp gián tiếp:** Chỉ chuyển đổi chuỗi sang con trỏ thô `const char*` qua hàm `.c_str()`. Khi `swap`, chương trình chỉ hoán vị các con trỏ 8-byte chứ không sao chép sâu (deep copy) chuỗi ký tự, tiết kiệm băng thông bộ nhớ.
+  * **Phá bẫy tiền tố dài:** Thuật toán chia mảng thành 3 nhánh (nhỏ hơn, bằng, lớn hơn) dựa vào ký tự tại vị trí `x`. Ở tầng đệ quy sau của nhánh "bằng", chỉ số được tăng lên `x + 1`, nghĩa là các ký tự trùng nhau đã xét sẽ **không bao giờ bị duyệt lại**.
+  * Ép kiểu `(unsigned char)` để xử lý an toàn dải ký tự từ 0 đến 255 và quy ước ký tự kết thúc `\0` có giá trị `-1` để ngắt đệ quy chính xác.
+### Bài C: Length-aware Lexicographic String Sort (Lần 2)
+* **Thuật toán:** Merge Sort mảng tĩnh kết hợp **Sắp xếp gián tiếp** và **Mảng char kiểu C**.
+* **Độ phức tạp:** Thời gian $O(N \log N)$, Không gian cố định $O(N \cdot L)$ do cấp phát tĩnh toàn cục.
+* **Cải tiến & Tối ưu:**
+  * **Dùng mảng char hai chiều (`pool[MAX][MAXLEN]`):** Thay thế `std::string` để triệt tiêu chi phí cấp phát và giải phóng bộ nhớ động tại runtime.
+  * **Sắp xếp gián tiếp qua mảng `arr`:** Hàm `merge` chỉ hoán vị các chỉ số nguyên (4-byte) trong mảng `arr` thay vì dịch chuyển chuỗi ký tự thô, đưa chi phí gán từ $O(L)$ về $O(1)$.
+  * **Lưu trước độ dài (`lens[i]`):** Tính sẵn độ dài bằng `strlen` ngay khi nhập. Khi so sánh chỉ cần gọi mảng mất $O(1)$, không phải tính lại qua mỗi tầng đệ quy.
+  * **Tận dụng `strcmp`:** Khi chuỗi bằng độ dài, gọi hàm hệ thống `strcmp` để so sánh ký tự ở tốc độ tối đa, giúp mảng chạy mượt mà dưới 1.0 giây.
